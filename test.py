@@ -16,7 +16,7 @@ parser.add_argument('-e', '--exclude_days', type=str, help="Year", default=[])
 args = parser.parse_args()
 
 years_25 = ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024']
-years_12 = ['2025']
+years_12 = ['2025', '2026']
 years = years_25 + years_12
 exclude_days = []
 log_file = f'logs/main.txt'
