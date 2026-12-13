@@ -10,3 +10,21 @@ Amuse bouche
 Difficulty: 1/10
 
 Done 12/12/26 on the plane to Charlotte to see Martha
+"new york or nowhere" socks
+
+## Day 2
+This was fun! Elegant little reuse of my code for part 1 in part 2. I feel good about my solution being compact and thought through.
+
+Difficulty: 3/10
+
+Done 12/12/26 on the plane to Charlotte to see Martha
+"new york or nowhere" socks
+
+## Day 3
+A toughie for day 3! Fun rotational algebra. 
+
+Naive solution for part 2 takes too long.
+Difficulty: 3/10
+
+Done 12/12/26 on the plane back from Charlotte 
+"new york or nowhere" socks
