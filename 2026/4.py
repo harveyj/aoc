@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-import puzzle, re, library
-from collections import defaultdict
+import puzzle
 
 def one(INPUT):
   def valid_repeat(l, seq_len):
@@ -8,7 +7,6 @@ def one(INPUT):
     for i, c in enumerate(l):
       vals_i = vals[i % seq_len] 
       if vals_i != '?' and vals_i != c and c != '?':
-        # print(seq_len, i, vals_i, c)
         return False
       if c != '?': vals[i % seq_len] = c
     return True
