@@ -15,7 +15,7 @@ def one(INPUT):
 
   out = 0
   for l in INPUT:
-    for seq_len in range(1, 50):
+    for seq_len in range(1, 5000):
       if valid_repeat(l, seq_len):
         print(l, seq_len)
         out += seq_len
@@ -23,9 +23,8 @@ def one(INPUT):
   return out
 
 def two(INPUT):
-  # invals = parse_input(INPUT)
-  out = 0
-  return out
+  bar = ''.join(INPUT)
+  return one([bar])
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "4")
