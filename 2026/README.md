@@ -24,7 +24,23 @@ Done 12/12/26 on the plane to Charlotte to see Martha
 A toughie for day 3! Fun rotational algebra. 
 
 Naive solution for part 2 takes too long.
+Difficulty: 5/10
+
+Done 12/12/26 on the plane back from Charlotte 
+"new york or nowhere" socks
+
+## Day 4
+Boom! Fun one
+
 Difficulty: 3/10
 
 Done 12/12/26 on the plane back from Charlotte 
 "new york or nowhere" socks
+
+
+## Day 5
+Let's go! Some fiddly parsing, but other than that good. Fun use of graph creation.
+
+Difficulty: 4/10
+
+Done 12/13/26 in front of the fire and Mr. Willie Nelson
