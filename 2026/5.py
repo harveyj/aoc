@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 import puzzle
 from itertools import product
-import networkx as nx
-
 
 def parse_input(INPUT):
   def parse_instr(instr):
@@ -19,7 +17,6 @@ def parse_input(INPUT):
     elif instr[1] in '0123456789':
       return lambda a: a *10 + int(instr[1])
     print(f"ERROR: {instr}")
-
   return [parse_instr(inst) for inst in INPUT[0].split()] 
 
 def find_literals(INPUT):
@@ -50,7 +47,6 @@ def two(INPUT):
         unseen_vals.append(dst)
       vals.add(dst)
   return sum([v for v in list(vals) if v < 10000])
-
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "5")

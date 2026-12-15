@@ -44,3 +44,12 @@ Let's go! Some fiddly parsing, but other than that good. Fun use of graph creati
 Difficulty: 4/10
 
 Done 12/13/26 in front of the fire and Mr. Willie Nelson
+
+## Day 6
+A lot of code but I worked it through methodically and kept good pace.
+
+Difficulty: 4/10
+
+Done 12/13/26 in front of the fire and Mr. Willie Nelson (start) and then home stretch 12/15/26 with some xmas guitar and a figgy pudding shirt. First day of break!
+
+
