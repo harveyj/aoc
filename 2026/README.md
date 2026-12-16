@@ -52,4 +52,22 @@ Difficulty: 4/10
 
 Done 12/13/26 in front of the fire and Mr. Willie Nelson (start) and then home stretch 12/15/26 with some xmas guitar and a figgy pudding shirt. First day of break!
 
+## Day 7
+OK, did a fun topo-sort version of #1. Then it was wrong (??). Then I did a z3 version. Thanks reddit for reminding me that z3 existed. That was wrong (????). Then I pulled Capen's code and it was wrong (?!?!?!??!). All three with idential wrong answers. 
+
+Then I pasted it in again and it works. Huh. Then part 2 gave inconsistent answers (?!?!) and reddit hinted to change int to real in my z3 and it worked in less than a second.
+
+Difficulty: 6/10
+
+Done 12/15/26 with some xmas guitar and a figgy pudding shirt. First day of break!
+
+
+## Day 8
+Find someone who loves you like Eric loves modular arithmetic. 
+
+This was a fun one with an obvious twist in #2, the modular version unspooled itself quite nicely in my notebook. A lot of debugging and fiddly off-by-one but ultimately rewarding.
+
+Difficulty: 7/10
+
+Done 12/16/26 at Neat on the second day of break!
 
