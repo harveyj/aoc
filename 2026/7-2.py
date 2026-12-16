@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import puzzle, re, library
-from z3 import Ints, Solver, sat
+from z3 import Ints, Solver, sat, Real
 
 AT, BW, FR, = range(3)
 
@@ -12,10 +12,10 @@ def parse_input(INPUT):
       print(x, y, fr_mat.group(2), fr_mat.group(3))
       assert int(fr_mat.group(2)) == x
       assert int(fr_mat.group(3)) == y
-      a_x = vars.get(fr_mat.group(1) + "x", Ints(fr_mat.group(1) + "x")[0])
-      a_y = vars.get(fr_mat.group(1) + "y", Ints(fr_mat.group(1) + "y")[0])
-      b_x = vars.get(fr_mat.group(4) + "x", Ints(fr_mat.group(4) + "x")[0])
-      b_y = vars.get(fr_mat.group(4) + "y", Ints(fr_mat.group(4) + "y")[0])
+      a_x = vars.get(fr_mat.group(1) + "x", Real(fr_mat.group(1) + "x"))
+      a_y = vars.get(fr_mat.group(1) + "y", Real(fr_mat.group(1) + "y"))
+      b_x = vars.get(fr_mat.group(4) + "x", Real(fr_mat.group(4) + "x"))
+      b_y = vars.get(fr_mat.group(4) + "y", Real(fr_mat.group(4) + "y"))
       s.add(a_x == b_x + int(fr_mat.group(2)))
       s.add(a_y == b_y + int(fr_mat.group(3)))
       vars[fr_mat.group(1) + "x"] = a_x
@@ -25,12 +25,12 @@ def parse_input(INPUT):
 
     bw_mat = re.match(r"(\w+) is between (\w+) and (\w+)", l)
     if bw_mat:
-      a_x = vars.get(bw_mat.group(1) + "x", Ints(bw_mat.group(1) + "x")[0])
-      a_y = vars.get(bw_mat.group(1) + "y", Ints(bw_mat.group(1) + "y")[0])
-      b_x = vars.get(bw_mat.group(2) + "x", Ints(bw_mat.group(2) + "x")[0])
-      b_y = vars.get(bw_mat.group(2) + "y", Ints(bw_mat.group(2) + "y")[0])
-      c_x = vars.get(bw_mat.group(3) + "x", Ints(bw_mat.group(3) + "x")[0])
-      c_y = vars.get(bw_mat.group(3) + "y", Ints(bw_mat.group(3) + "y")[0])
+      a_x = vars.get(bw_mat.group(1) + "x", Real(bw_mat.group(1) + "x"))
+      a_y = vars.get(bw_mat.group(1) + "y", Real(bw_mat.group(1) + "y"))
+      b_x = vars.get(bw_mat.group(2) + "x", Real(bw_mat.group(2) + "x"))
+      b_y = vars.get(bw_mat.group(2) + "y", Real(bw_mat.group(2) + "y"))
+      c_x = vars.get(bw_mat.group(3) + "x", Real(bw_mat.group(3) + "x"))
+      c_y = vars.get(bw_mat.group(3) + "y", Real(bw_mat.group(3) + "y"))
       s.add(a_x == (b_x + c_x)/2)
       s.add(a_y == (b_y + c_y)/2)
       vars[bw_mat.group(1) + "x"] = a_x
@@ -47,8 +47,8 @@ def parse_input(INPUT):
       assert int(at_mat.group(2)) == x
       assert int(at_mat.group(3)) == y
 
-      a_x = vars.get(at_mat.group(1) + "x", Ints(at_mat.group(1) + "x")[0])
-      a_y = vars.get(at_mat.group(1) + "y", Ints(at_mat.group(1) + "y")[0])
+      a_x = vars.get(at_mat.group(1) + "x", Real(at_mat.group(1) + "x"))
+      a_y = vars.get(at_mat.group(1) + "y", Real(at_mat.group(1) + "y"))
       s.add(a_x == int(at_mat.group(2)))
       s.add(a_y == int(at_mat.group(3)))
       vars[at_mat.group(1) + "x"] = a_x
@@ -63,16 +63,17 @@ def parse_input(INPUT):
 def one(INPUT):
   s, vars = parse_input(INPUT)
   if s.check() == sat:
-    print(s.model())
+    # print(s.model())
     return s.model()[vars['SHOVELx']], s.model()[vars['SHOVELy']]
-  # not (11866, 13526)
 
 def two(INPUT):
-  # invals = parse_input(INPUT)
-  out = 0
-  return out
+  s, vars = parse_input(INPUT)
+  if s.check() == sat:
+    # print(s.model())
+    return s.model()[vars['Xx']], s.model()[vars['Xy']]
+# (14331,14972) is wrong?
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "7")
-  print(f'ANSWER: {p.run(one, 1)}')
+  print(f'ANSWER: {p.run(one, 0)}')
   print(f'ANSWER: {p.run(two, 0)}')
