@@ -68,9 +68,6 @@ class Grid:
   def legal(self, pt):
     return 0 <= pt[0] < self.max_x() and 0 <= pt[1] < self.max_y()
 
-  def detect_fast(self, val):
-    return self.counts[val]
-
   def detect(self, val):
     return [(x, y) 
             for x in range(self.max_x()) for y in range(self.max_y())
