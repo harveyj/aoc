@@ -99,3 +99,8 @@ the final unlock was to really tune my a* heuristic. i did DFS through each indi
 Difficulty: 8/10 but I nailed it
 
 Done 12/17-12/18 soundracked to "Mrs. Claus" by the grapes
+
+
+## Day 11
+
+<harveyj> ok yeah this can work for part 2 if i have time to run *checks notes* 4.3473144e+13 individual python programs

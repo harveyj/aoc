@@ -1,61 +1,77 @@
 #!/usr/bin/env python3
 import puzzle, re, library
-import networkx as nx
+from z3 import Solver, sat, Real
 
 AT, BW, FR, = range(3)
 
 def parse_input(INPUT):
-  def parse_line(l):
+  def parse_line(l, s, vars):
     fr_mat = re.match(r"(\w+) is (.(?:\d+)),(.(?:\d+)) from (\w+)", l)
     if fr_mat:
-      return (FR, fr_mat.group(1), fr_mat.group(4), (int(fr_mat.group(2)), int(fr_mat.group(3))))
+      x, y = library.ints(l)
+      print(x, y, fr_mat.group(2), fr_mat.group(3))
+      assert int(fr_mat.group(2)) == x
+      assert int(fr_mat.group(3)) == y
+      a_x = vars.get(fr_mat.group(1) + "x", Real(fr_mat.group(1) + "x"))
+      a_y = vars.get(fr_mat.group(1) + "y", Real(fr_mat.group(1) + "y"))
+      b_x = vars.get(fr_mat.group(4) + "x", Real(fr_mat.group(4) + "x"))
+      b_y = vars.get(fr_mat.group(4) + "y", Real(fr_mat.group(4) + "y"))
+      s.add(a_x == b_x + int(fr_mat.group(2)))
+      s.add(a_y == b_y + int(fr_mat.group(3)))
+      vars[fr_mat.group(1) + "x"] = a_x
+      vars[fr_mat.group(1) + "y"] = a_y
+      vars[fr_mat.group(4) + "x"] = b_x
+      vars[fr_mat.group(4) + "y"] = b_y
+
     bw_mat = re.match(r"(\w+) is between (\w+) and (\w+)", l)
     if bw_mat:
-      return (BW, bw_mat.group(1), bw_mat.group(2), bw_mat.group(3))
+      a_x = vars.get(bw_mat.group(1) + "x", Real(bw_mat.group(1) + "x"))
+      a_y = vars.get(bw_mat.group(1) + "y", Real(bw_mat.group(1) + "y"))
+      b_x = vars.get(bw_mat.group(2) + "x", Real(bw_mat.group(2) + "x"))
+      b_y = vars.get(bw_mat.group(2) + "y", Real(bw_mat.group(2) + "y"))
+      c_x = vars.get(bw_mat.group(3) + "x", Real(bw_mat.group(3) + "x"))
+      c_y = vars.get(bw_mat.group(3) + "y", Real(bw_mat.group(3) + "y"))
+      s.add(a_x == (b_x + c_x)/2)
+      s.add(a_y == (b_y + c_y)/2)
+      vars[bw_mat.group(1) + "x"] = a_x
+      vars[bw_mat.group(1) + "y"] = a_y
+      vars[bw_mat.group(2) + "x"] = b_x
+      vars[bw_mat.group(2) + "y"] = b_y
+      vars[bw_mat.group(3) + "x"] = c_x
+      vars[bw_mat.group(3) + "y"] = c_y
+
     at_mat = re.match(r"(\w+) is at (\d+),(\d+)", l)
     if at_mat:
-      return (AT, at_mat.group(1), (int(at_mat.group(2)), int(at_mat.group(3))))
+      x, y = library.ints(l)
+      print(x, y, at_mat.group(2), at_mat.group(3))
+      assert int(at_mat.group(2)) == x
+      assert int(at_mat.group(3)) == y
+
+      a_x = vars.get(at_mat.group(1) + "x", Real(at_mat.group(1) + "x"))
+      a_y = vars.get(at_mat.group(1) + "y", Real(at_mat.group(1) + "y"))
+      s.add(a_x == int(at_mat.group(2)))
+      s.add(a_y == int(at_mat.group(3)))
+      vars[at_mat.group(1) + "x"] = a_x
+      vars[at_mat.group(1) + "y"] = a_y
+
     return None
-  return [parse_line(l) for l in INPUT]
+  s = Solver()
+  vars = {}
+  for l in INPUT: parse_line(l, s, vars)
+  return s, vars
 
 def one(INPUT):
-  invals = parse_input(INPUT)
-  locs = {}
-  dirs = {inst[1]: inst for inst in invals}
-  G = nx.DiGraph()
-  for inst in invals:
-    print(inst)
-    if inst[0] == AT:
-      locs[inst[1]] = int(inst[2][0]), int(inst[2][1])
-    if inst[0] == FR:
-      G.add_edge(inst[2], inst[1])
-    if inst[0] == BW:
-      G.add_edge(inst[2], inst[1])
-      G.add_edge(inst[3], inst[1])
-  print('**topo')
-  for node in nx.topological_sort(G):
-    if not node in dirs: 
-      print('SKIPPED', node)
-      continue
-    inst = dirs[node]
-    if inst[0] == AT: continue # locs already set in the parser phase
-    elif inst[0] == FR: 
-      if inst[2] not in locs: continue # irrelevant instruction
-      locs[inst[1]] = library.pt_add(inst[3], locs[inst[2]])
-    elif inst[0] == BW: 
-      if inst[2] not in locs or inst[3] not in locs: continue # irrelevant instruction
-      added = library.pt_add(locs[inst[3]], locs[inst[2]])
-      locs[inst[1]] = added[0] // 2, added[1] // 2
-  print(locs)
-  return locs['SHOVEL']
-  # not (11866, 13526)
+  s, vars = parse_input(INPUT)
+  if s.check() == sat:
+    return s.model()[vars['SHOVELx']], s.model()[vars['SHOVELy']]
 
 def two(INPUT):
-  invals = parse_input(INPUT)
-  out = 0
-  return out
+  s, vars = parse_input(INPUT)
+  if s.check() == sat:
+    # print(s.model())
+    return s.model()[vars['Xx']], s.model()[vars['Xy']]
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "7")
-  print(f'ANSWER: {p.run(one, 1)}')
+  print(f'ANSWER: {p.run(one, 0)}')
   print(f'ANSWER: {p.run(two, 0)}')
