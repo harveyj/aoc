@@ -71,3 +71,31 @@ Difficulty: 7/10
 
 Done 12/16/26 at Neat on the second day of break!
 
+## Day 9
+OK here we f***ing go. Did this discussing with Capen. Naive answer worked fine for examples, but an absolute MF beast to get working at scale. 
+
+Proud of my solution here! I think I used the structure of the problem nicely.
+
+Difficulty: 9/10
+
+Done 12/16-12/17 literally everywhere because it took so long. Finished off with Thomas and Bluey.
+
+## Day 10
+LFG!!! favorite solve experience this year.
+
+Predicted the twist :D
+
+insights:
+
+1. like Capen said, the tuple of positions is the board state which makes it a graph search
+2. a* is the best way to search the graph
+3. eric loves puzzles like this, and precomputing the graph can be prohibitive. in my bag of tricks i have a lazy a* that only expands just-in-time
+
+
+the above three got through the test output
+
+the final unlock was to really tune my a* heuristic. i did DFS through each individual segment to find the shortest path from each cell. using this as admissibility heuristic trimmed runtime down to about a minute
+
+Difficulty: 8/10 but I nailed it
+
+Done 12/17-12/18 soundracked to "Mrs. Claus" by the grapes
