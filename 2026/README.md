@@ -104,3 +104,14 @@ Done 12/17-12/18 soundracked to "Mrs. Claus" by the grapes
 ## Day 11
 
 <harveyj> ok yeah this can work for part 2 if i have time to run *checks notes* 4.3473144e+13 individual python programs
+
+omg someone on reddit did this
+
+reddit hint: use intervals, go top down
+
+heavily indebted to https://gist.github.com/HexTree/0ef74b329cb6ab9ef0e17d176a41cc36
+
+Difficulty: 10/10. so fiddly. so many off by ones. oy.
+
+# Day 12
+
