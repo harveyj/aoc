@@ -2,7 +2,9 @@
 import puzzle, re, library
 from functools import lru_cache, partial
 import math
+import networkx as nx
 
+RECURSE, BASE = range(2)
 def parse_input(INPUT):
   raw = "\n".join(INPUT)
   chunks = raw.split('Room')[1:]
@@ -14,36 +16,13 @@ def parse_input(INPUT):
     room_dict[code] = (library.Grid(raw=recurse), library.Grid(raw=base))
   return frozendict(room_dict)
 
-@lru_cache(maxsize=None)
-def base_cost(G, src_dir, tgt_dir):
-  def neighbors(G, state):
-    # print(state)
-    return [loc for loc, val in G.neighbors_kv(state, '#') if val != '#']
-
-  # print(G.max_x() // 2)
-  W = (0, G.max_y() // 2)
-  E = (G.max_x() - 1, G.max_y() // 2)
-  N = (G.max_x() // 2, 0)
-  S = (G.max_x() // 2, G.max_y() - 1)
-  G.overlays = {E: 'E', W: "W", N: "N", S: "S"
-                }
-  G.set(E, 'E'); G.set(N, 'N'); G.set(W, 'W'); G.set(S, 'S')
-  src_loc = G.detect(src_dir)[0]
-  tgt_loc = G.detect(tgt_dir)[0]
-  # override h to do simple dfs
-  res = library.a_star_lazy(src_loc, tgt_loc, lambda a: 0, partial(neighbors, G),
-                            debug=False)
-  # -1 because we want the hops, not the path - fencepost issue
-  if res != None: return len(res) - 1
-  else: return -1
-
 # input is a start state, return all reachable points
-def opposite(room, state):
+def opposite(G, state):
   opposite_dict = dict(zip('WENS', zip('EWSN', [(-1, 0), (1, 0), (0, -1), (0, 1)])))
   depth, src_pt, src_dir = state
   tgt_dir, delta = opposite_dict[src_dir]
   tgt_pt = library.pt_add(src_pt, delta)
-  if room.get(tgt_pt, default="#") == "#": return None
+  if G.get(tgt_pt, default="#") == "#": return None
   return depth, tgt_pt, tgt_dir
 
 @lru_cache(maxsize=None)
@@ -58,54 +37,135 @@ def get_edges(recurse_map, depth):
 def get_edges_filtered(recurse_map, dir, depth):
   return [e for e in get_edges(recurse_map, depth) if e[2] == dir]
 
+def wens(G):
+  W = (0, G.max_y() // 2)
+  E = (G.max_x() - 1, G.max_y() // 2)
+  N = (G.max_x() // 2, 0)
+  S = (G.max_x() // 2, G.max_y() - 1)
+  return (W, E, N, S)
+
 @lru_cache(maxsize=None)
-def find_path_cost(room_dict, room_code, start_dir, tgt_dir, map_size, depth = 1):
-  recurse_map = room_dict[room_code][0]
-
-  def h(tgt_x, map_width, depth, state):
-    depth, src_loc, src_dir = state
-    maps_away = tgt_x - src_loc[0]
-    return maps_away * (map_width ** depth)
-  def neighbors(map, depth, state):
-    depth, src_loc, src_dir = state
-    if opp := opposite(map, state): yield opp
-    dirs = 'NSEW'
-    for tgt_dir in [dir for dir in dirs if dir != src_dir]:
-      yield (depth, src_loc, tgt_dir)
-  def cost_fn(state, new_state):
-    depth, loc_1, dir_1 = state; depth, loc_2, dir_2 = new_state
-    if loc_1 != loc_2: return 1 # only happens with abutting grids, always a direct connection
-    if depth == 0:
-      if (c := base_cost(room_dict[recurse_map.get(loc_1)][1], dir_1, dir_2)) != -1:
-        return c
-    else:
-      # print(f"fpc {state, new_state, room_code, room_dict[recurse_map.get(loc_1)][1], find_path_cost(room_dict, room_code, dir_1, dir_2, depth=depth-1)}")
-      if path_cost := find_path_cost(room_dict, recurse_map.get(loc_1), dir_1, dir_2, map_size, depth=depth-1):
-        return path_cost
-    return math.inf
-
-  # print("blah", recurse_map, depth)
-  for start in get_edges_filtered(recurse_map, start_dir, depth):
-    goal_fn = lambda state: state in get_edges_filtered(recurse_map, tgt_dir, depth)
-    neighbors_bound = partial(neighbors, recurse_map, depth)
-    h_bound = partial(h, recurse_map.max_x(), map_size, depth)
-    res = library.a_star_lazy(start, None, h_bound, neighbors_bound, cost_fn=cost_fn, goal_fn=goal_fn, debug=False)
-    if res: 
-      return sum([cost_fn(p1, p2) for p1, p2 in zip(res, res[1:])])
+def base_cost(G, src_dir, tgt_dir):
+  def neighbors(G, state):
+    return [loc for loc, val in G.neighbors_kv(state, '#') if val != '#']
+  W, E, N, S = wens(G)
+  G.overlays = {E: 'E', W: "W", N: "N", S: "S"}
+  G.set(E, 'E'); G.set(N, 'N'); G.set(W, 'W'); G.set(S, 'S')
+  src_loc = G.detect(src_dir)[0]
+  tgt_loc = G.detect(tgt_dir)[0]
+  # override h to do simple dfs
+  res = library.a_star_lazy(src_loc, tgt_loc, lambda a: 0, partial(neighbors, G),
+                            debug=False)
+  # -1 because we want the hops, not the path - fencepost issue
+  if res != None: return len(res) - 1
+  else: return -1
 
 def one(INPUT):
   room_dict = parse_input(INPUT)
   start_node = "T"
   depth = 8
   map_size = room_dict[start_node][0].max_x()
-  return find_path_cost(room_dict, start_node, "W", "E", map_size, depth=depth)
+
+  # build the dict of mundane connectivity
+  connection_cost = {}
+  depth = -1
+  for code in room_dict:
+    G = room_dict[code][BASE]
+    for dir_1 in "WENS":
+      for dir_2 in "WENS":
+        if dir_1 == dir_2: continue
+        if (cost := base_cost(G, dir_1, dir_2)) != -1:
+          connection_cost[(depth, code, dir_1), (depth, code, dir_2)] = cost
+
+  print(connection_cost)
+  # use the mundane graph to build the depth=0 cost graph
+  graph = nx.Graph()
+  depth = 0
+  for code in room_dict:
+    G = room_dict[code][RECURSE]
+    for x in range(G.max_x()):
+      for y in range(G.max_y()):
+        lower_code = G.get((x, y))
+        for dir_1 in "WENS":
+          opp = opposite(G, (depth, (x, y), dir_1))
+          if opp:
+            _, opp_pt, opp_dir = opp
+            graph.add_edge((depth, code, x, y, dir_1),
+                          (depth, code, *opp_pt, opp_dir), weight=1)
+          for dir_2 in "WENS":
+            src_state, tgt_state = (depth-1, lower_code, dir_1), (depth-1, lower_code, dir_2)
+            if (src_state, tgt_state) in connection_cost:
+              graph.add_edge((depth, code, x, y, dir_1),
+                             (depth, code, x, y, dir_2),
+                              weight=connection_cost[(src_state, tgt_state)])
+              # print(f"start, end, dist", src_state, tgt_state, connection_cost[(src_state, tgt_state)])
+  print(graph)
+  # search over the depth=1 cost graph to find the paths
+  for depth in range(1, 2):
+    next_level_graph = nx.Graph()
+    depth = 1
+    all_paths = {}
+    for code in room_dict:
+      G = room_dict[code][RECURSE]
+      for start_loc, start_dir in zip(wens(G), "WENS"):
+        prior_start_code = G.get(start_loc)
+        for end_loc, end_dir in zip(wens(G), "WENS"):
+          prior_end_code = G.get(end_loc)
+          start_state = (depth - 1, prior_start_code, *start_loc, start_dir)
+          end_state = (depth - 1, prior_end_code, *end_loc, end_dir)
+          if start_state == end_state: continue
+          try: 
+            dist, path = nx.single_source_dijkstra(graph, start_state, target=end_state, weight="weight")
+            # print('path', path)
+            all_paths[(start_state, end_state)] = path
+            # print(f"start, end, dist", start_state, end_state, dist)
+            next_level_graph.add_edge(start_state, end_state, weight=dist)
+          except (nx.NetworkXNoPath, nx.NodeNotFound): pass
+    graph = next_level_graph
+    graph = nx.Graph()
+    for code in room_dict:
+      G = room_dict[code][RECURSE]
+      for x in range(G.max_x()):
+        for y in range(G.max_y()):
+          lower_code = G.get((x, y))
+          for dir_1 in "WENS":
+            opp = opposite(G, (depth, (x, y), dir_1))
+            if opp:
+              _, opp_pt, opp_dir = opp
+              graph.add_edge((depth, code, x, y, dir_1),
+                            (depth, code, *opp_pt, opp_dir), weight=1)
+            for dir_2 in "WENS":
+              src_state, tgt_state = (depth-1, lower_code, dir_1), (depth-1, lower_code, dir_2)
+              if (src_state, tgt_state) in connection_cost:
+                graph.add_edge((depth, code, x, y, dir_1),
+                              (depth, code, x, y, dir_2),
+                                weight=connection_cost[(src_state, tgt_state)])
+                # print(f"start, end, dist", src_state, tgt_state, connection_cost[(src_state, tgt_state)])
+
+  print("**")
+  # for node in next_level_graph: print(node)
+  print( all_paths[(0, 'T', 0, 2, 'W'), (0, 'T', 4, 2, 'E')])
+  print(next_level_graph.get_edge_data((0, 'T', 0, 2, 'W'), (0, 'T', 4, 2, 'E')))
+  return
+  # calculate the "mundane" connectivity
+  # dict has key: (-1, room_key, dir_1, dir_2)
+  #   val {cost to get from dir_1 to dir_2 in room_key}
+  # 
+  # use mundane connectivity to determine n=1 expansions
+  # next-dict has key (0, room_key, dir_1, dir_2)
+  #   val is {cost to get from dir_1 to dir_2 in room_key}
+  # 
+  # 
+  # 
+  #     
+
 
 # def two(INPUT):
 #   return 20261225
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "12")
-  print(f'ANSWER: {p.run(one, 0)}')
+  print(f'ANSWER: {p.run(one, 1)}')
   # print(f'ANSWER: {p.run(two, 0)}')
 
 

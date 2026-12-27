@@ -185,7 +185,6 @@ def a_star_lazy(start, goal, h, neighbors, cost_fn=None, goal_fn=None, debug=Fal
     current = heapq.heappop(open_set)[1]
     if debug: print(f"current {current} goal {goal}")
     if goal_fn and goal_fn(current) or current == goal:
-      print('found goal!', current)
       return reconstruct_path(came_from, current)
     for n in neighbors(current):
       cost = cost_fn(current, n) if cost_fn else 1
