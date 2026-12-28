@@ -3,6 +3,8 @@ import puzzle, re, library
 from functools import lru_cache, partial
 import math
 import networkx as nx
+from pprint import pp
+from dataclasses import make_dataclass
 
 RECURSE, BASE = range(2)
 def parse_input(INPUT):
@@ -60,14 +62,33 @@ def base_cost(G, src_dir, tgt_dir):
   if res != None: return len(res) - 1
   else: return -1
 
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class State():
+  """State for traversing a graph."""
+  depth: int 
+  code: str
+  loc: tuple[int, int]
+  dir: str
+
+@dataclass(frozen=True)
+class CostKey():
+  """Key for looking up cost of traversing recurse graph $code at $depth."""
+  depth: int 
+  code: str
+  src_dir: str
+  dst_dir: str
+
 def one(INPUT):
   room_dict = parse_input(INPUT)
   start_node = "T"
-  depth = 8
-  map_size = room_dict[start_node][0].max_x()
+  target_depth = 8
+
+  # stores all connections
+  connection_cost: dict[tuple[CostKey, CostKey], int] = {}
 
   # build the dict of mundane connectivity
-  connection_cost = {}
   depth = -1
   for code in room_dict:
     G = room_dict[code][BASE]
@@ -75,56 +96,17 @@ def one(INPUT):
       for dir_2 in "WENS":
         if dir_1 == dir_2: continue
         if (cost := base_cost(G, dir_1, dir_2)) != -1:
-          connection_cost[(depth, code, dir_1), (depth, code, dir_2)] = cost
+          connection_cost[CostKey(depth, code, dir_1, dir_2)] = cost
 
-  print(connection_cost)
-  # use the mundane graph to build the depth=0 cost graph
+  # connection_cost at $depth is the ways to traverse a given cell at that depth. 
+  # -1 is mundane, 0 is recurse deployment, 1 is recurse with one recursion...
   graph = nx.Graph()
-  depth = 0
-  for code in room_dict:
-    G = room_dict[code][RECURSE]
-    for x in range(G.max_x()):
-      for y in range(G.max_y()):
-        lower_code = G.get((x, y))
-        for dir_1 in "WENS":
-          opp = opposite(G, (depth, (x, y), dir_1))
-          if opp:
-            _, opp_pt, opp_dir = opp
-            graph.add_edge((depth, code, x, y, dir_1),
-                          (depth, code, *opp_pt, opp_dir), weight=1)
-          for dir_2 in "WENS":
-            src_state, tgt_state = (depth-1, lower_code, dir_1), (depth-1, lower_code, dir_2)
-            if (src_state, tgt_state) in connection_cost:
-              graph.add_edge((depth, code, x, y, dir_1),
-                             (depth, code, x, y, dir_2),
-                              weight=connection_cost[(src_state, tgt_state)])
-              # print(f"start, end, dist", src_state, tgt_state, connection_cost[(src_state, tgt_state)])
-  print(graph)
-  # search over the depth=1 cost graph to find the paths
-  for depth in range(1, 2):
-    next_level_graph = nx.Graph()
-    depth = 1
-    all_paths = {}
+  pp(connection_cost)
+  target_depth = 1
+  for depth in range(0, target_depth):
     for code in room_dict:
       G = room_dict[code][RECURSE]
-      for start_loc, start_dir in zip(wens(G), "WENS"):
-        prior_start_code = G.get(start_loc)
-        for end_loc, end_dir in zip(wens(G), "WENS"):
-          prior_end_code = G.get(end_loc)
-          start_state = (depth - 1, prior_start_code, *start_loc, start_dir)
-          end_state = (depth - 1, prior_end_code, *end_loc, end_dir)
-          if start_state == end_state: continue
-          try: 
-            dist, path = nx.single_source_dijkstra(graph, start_state, target=end_state, weight="weight")
-            # print('path', path)
-            all_paths[(start_state, end_state)] = path
-            # print(f"start, end, dist", start_state, end_state, dist)
-            next_level_graph.add_edge(start_state, end_state, weight=dist)
-          except (nx.NetworkXNoPath, nx.NodeNotFound): pass
-    graph = next_level_graph
-    graph = nx.Graph()
-    for code in room_dict:
-      G = room_dict[code][RECURSE]
+      # use connections at $depth-1 to create the graph for $depth
       for x in range(G.max_x()):
         for y in range(G.max_y()):
           lower_code = G.get((x, y))
@@ -132,32 +114,49 @@ def one(INPUT):
             opp = opposite(G, (depth, (x, y), dir_1))
             if opp:
               _, opp_pt, opp_dir = opp
-              graph.add_edge((depth, code, x, y, dir_1),
-                            (depth, code, *opp_pt, opp_dir), weight=1)
+              graph.add_edge(State(depth, code, (x, y), dir_1),
+                            State(depth, code, opp_pt, opp_dir), weight=1)
             for dir_2 in "WENS":
-              src_state, tgt_state = (depth-1, lower_code, dir_1), (depth-1, lower_code, dir_2)
-              if (src_state, tgt_state) in connection_cost:
-                graph.add_edge((depth, code, x, y, dir_1),
-                              (depth, code, x, y, dir_2),
-                                weight=connection_cost[(src_state, tgt_state)])
-                # print(f"start, end, dist", src_state, tgt_state, connection_cost[(src_state, tgt_state)])
+              cost_key = CostKey(depth-1, lower_code, dir_1, dir_2)
+              if cost_key in connection_cost:
+                graph.add_edge(State(depth, code, (x, y), dir_1),
+                              State(depth, code, (x, y), dir_2),
+                              weight=connection_cost[cost_key])
+                if code == 'T':
+                  print(f"edge {State(depth, code, (x, y), dir_1), State(depth, code, (x, y), dir_2)=}")
+                  print(f"{cost_key, connection_cost[cost_key]=}")
+      # at this point graph has the edges not the costs
+      # you have the full connectivity graph for d=depth
+      # now you can generate the cost of traversing the whole recurse grid at d=depth
+      # this is the same as the cost of traversing *one cell* at d=depth+1
+      # if there is a path, add to connection_cost at $depth
+      for start_loc, start_dir in zip(wens(G), "WENS"):
+        prior_start_code = G.get(start_loc)
+        for end_loc, end_dir in zip(wens(G), "WENS"):
+          prior_end_code = G.get(end_loc)
+          start = State(depth, prior_start_code, start_loc, start_dir)
+          end = State(depth, prior_end_code, end_loc, end_dir)
+          if start == end: continue
+          try: 
+            dist, path = nx.single_source_dijkstra(graph, start, target=end, weight="weight")
+            # print(f"{lower_start, lower_end, dist=}")
+            print(f"{CostKey(depth, code, start_dir, end_dir), dist=}")
+            connection_cost[CostKey(depth, code, start_dir, end_dir)] = dist
+          except (nx.NetworkXNoPath, nx.NodeNotFound) as e: 
+            print(e)
+            pass
+  
 
-  print("**")
-  # for node in next_level_graph: print(node)
-  print( all_paths[(0, 'T', 0, 2, 'W'), (0, 'T', 4, 2, 'E')])
-  print(next_level_graph.get_edge_data((0, 'T', 0, 2, 'W'), (0, 'T', 4, 2, 'E')))
-  return
-  # calculate the "mundane" connectivity
-  # dict has key: (-1, room_key, dir_1, dir_2)
-  #   val {cost to get from dir_1 to dir_2 in room_key}
-  # 
-  # use mundane connectivity to determine n=1 expansions
-  # next-dict has key (0, room_key, dir_1, dir_2)
-  #   val is {cost to get from dir_1 to dir_2 in room_key}
-  # 
-  # 
-  # 
-  #     
+    print(f"cost after {depth=}")
+    pp({(k, v) for k, v in connection_cost.items() if k.depth==depth})
+    # print(f'{graph.edges([State(depth, "T", (0,2), "W")], data=True)=}')
+
+  print("** reached end")
+  # for node, attrs in graph.nodes(data=True):
+    # print([(u, v, graph.get_edge_data(u, v)) for u, v in graph.edges(node)])
+  # print(connection_cost[((0, 'T', 'W'), (0, 'T', 'E'))])
+  # print(graph.get_edge_data(State(0, 'T', (0, 2), 'W'), State(0, 'T', (4, 2), 'E')))
+  return connection_cost[(CostKey(target_depth-1, start_node, 'W', 'E'))]
 
 
 # def two(INPUT):
@@ -165,7 +164,7 @@ def one(INPUT):
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "12")
-  print(f'ANSWER: {p.run(one, 1)}')
+  print(f'ANSWER: {p.run(one, 0)}')
   # print(f'ANSWER: {p.run(two, 0)}')
 
 
