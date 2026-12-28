@@ -230,5 +230,4 @@ def test_a_star():
   for p in path:
     print(p)
 
-16015624
-19472200
+
