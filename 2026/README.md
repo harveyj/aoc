@@ -102,6 +102,7 @@ Done 12/17-12/18 soundracked to "Mrs. Claus" by the grapes
 
 
 ## Day 11
+The brutal interval puzzle
 
 <harveyj> ok yeah this can work for part 2 if i have time to run *checks notes* 4.3473144e+13 individual python programs
 
@@ -114,4 +115,18 @@ heavily indebted to https://gist.github.com/HexTree/0ef74b329cb6ab9ef0e17d176a41
 Difficulty: 10/10. so fiddly. so many off by ones. oy.
 
 # Day 12
+The recursive maze expansion.
 
+oh my god
+
+12/19 [8:54 PM] harveyj #12: lol
+12/21 [8:55 AM] harveyj yeah 12 is a beast
+12/22 [10:21 PM]harveyj fucking shit my 12 solves the test and not the real time for a hint
+12/27 [10:41 PM]harveyj #12 :star:
+12/27 [10:42 PM]#12: :star2: :star2: :christmas_tree: :christmas_tree: :elf:
+12/27 [10:48 PM]harveyj ultimately gotten with one small-ish hint from reddit
+
+reddit hint: there is only ever one entrance and exit, the middles always connect
+Difficulty: 9.995/10
+
+Done - literally everywhere. three-ish day break for christmas and such.
