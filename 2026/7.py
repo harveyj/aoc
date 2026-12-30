@@ -9,7 +9,6 @@ def parse_input(INPUT):
     fr_mat = re.match(r"(\w+) is (.(?:\d+)),(.(?:\d+)) from (\w+)", l)
     if fr_mat:
       x, y = library.ints(l)
-      print(x, y, fr_mat.group(2), fr_mat.group(3))
       assert int(fr_mat.group(2)) == x
       assert int(fr_mat.group(3)) == y
       a_x = vars.get(fr_mat.group(1) + "x", Real(fr_mat.group(1) + "x"))
@@ -43,7 +42,6 @@ def parse_input(INPUT):
     at_mat = re.match(r"(\w+) is at (\d+),(\d+)", l)
     if at_mat:
       x, y = library.ints(l)
-      print(x, y, at_mat.group(2), at_mat.group(3))
       assert int(at_mat.group(2)) == x
       assert int(at_mat.group(3)) == y
 

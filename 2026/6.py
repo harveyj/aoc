@@ -31,7 +31,7 @@ def one(INPUT):
   min_dists = {}
   for node in G:
     min_dists[node] = min([dist[node] for dist in dists])
-  return max(min_dists.items(), key=lambda a: a[1])
+  return max(min_dists.items(), key=lambda a: a[1])[0]
 
 def two(INPUT):
   invals = [parse_line(line) for line in INPUT]

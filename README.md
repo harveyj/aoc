@@ -12,6 +12,8 @@ All puzzles, all years!
 - 2022: Complete Python3 implementation.
 - 2023: Complete Python3 implementation.
 - 2024: Complete Python3 implementation.
+- 2025: Complete Python3 implementation
+- 2026: Complete Python3 implementation
 
 ## Validation
 Validation means that the code spits out the correct answer when one(INPUT) and
@@ -47,6 +49,8 @@ UPDATE 11/22/25 holy shit I did it. Every day (I think) has a ~reasonable code s
 - 2023: 17-1 (5s), 18-1 (30s), 23-2 (74s)
 - 2024: 6-2 (13s), 7-2 (8s), 9 (23s), 14-2 (6s), 15-2 (13s), 20-1+2 (5s), 22-2 (19s)
 - 2025: none (so far)
+- 2026: 3-2 (17s), 9-2 (944s lol), 10-2 100s
+
 ## Optimization/cleanup log
 - 2015-20 - replaced a not-really-code solution that was 16s with an automated solution that was 3s.
 - 2021-21 - rewrote part 1 from scratch, minor cleanup for part 2.

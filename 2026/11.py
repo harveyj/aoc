@@ -56,7 +56,6 @@ def two(INPUT):
   counter = Counter()
   counter[Range(-math.inf, math.inf)] = 1
   for op, vals in parsed:
-    print(op, vals)
     const = int(vals[0])
     new_counter = Counter()
     for rng, count in counter.items():
@@ -85,9 +84,7 @@ def two(INPUT):
           new_counter[true_range.sub_oper(const)] += count
         if false_range != None: 
            new_counter[false_range] += count
-        # print("post shift", true_range, false_range)
     counter = new_counter
-  print("final", counter)
   return sum([c for r, c in counter.items() if r.contains(2026)])
 
 if __name__ == '__main__':

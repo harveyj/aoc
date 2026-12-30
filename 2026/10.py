@@ -84,8 +84,6 @@ def two(INPUT):
     res = library.a_star_lazy(start, goals, h, partial(neighbors, G),
                                debug=False)
     totals.append(len(res)-1)
-    print(totals)
-  print(totals)
   return functools.reduce(operator.mul, totals, 1)
 
 if __name__ == '__main__':

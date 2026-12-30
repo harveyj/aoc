@@ -190,8 +190,6 @@ def two(INPUT):
         return full_soln
     return  # options exhausted
   ordered_solutions = sorted(key_to_solutions.values(), key=lambda a: len(a))
-  for os in ordered_solutions:
-    print(f"len{len(os)}")
 
   return score(apply_solutions(G, ordered_solutions))
 
