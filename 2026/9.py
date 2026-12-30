@@ -155,14 +155,10 @@ def two(INPUT):
     all_legal = [(legal(G, (x, y)), (x, y)) for (x, y) in zone
                  if G.get((x, y)) == '.']
     all_legal.sort()
-    # print('vals', zone, [G.get(pt) for pt in zone])
     if len([pt for pt in zone if G.get(pt) == '.']) == 0: 
-      # print(f'found')
-      # print('vals', zone, [G.get(pt) for pt in zone])
       yield G
       return
     options, loc = all_legal[0]
-    # print("opt loc", options, loc)
     G.overlays = {loc: '@'}
 
     for o in options:
@@ -174,30 +170,22 @@ def two(INPUT):
     return  # options exhausted
 
   key_to_solutions = defaultdict(list)
-  # all_zones = {20: all_zones[20]}
   for zone_id, zone in all_zones.items():
     for solution in [s for s in gen_zone_solutions(G, zone) if s]:
       if not find_cycle(solution, zone):
         key_to_solutions[zone_id].append({loc: solution.get(loc) for loc in zone})
     if len(key_to_solutions[zone_id]) == 0: print("ERROR", zone_id)
-    # print("zid, len", zone_id, len(key_to_solutions[zone_id]))
 
   # recursively iterate through key_to_solutions finding the combination with one loop
-
   def apply_solutions(G, ordered_solutions):
     if ordered_solutions == []:
       seen, _ = follow(G, (0,0))
-      # print(f"seen {len(seen)} MAX {MAX}")
-      # print(G)
       return G if len(seen) == MAX else None
 
     options = ordered_solutions[0]
     for set_cells in options:
-      # print("considering", set_cells)
       new_G = library.Grid(grid=G.grid)
       for k, v in set_cells.items(): new_G.set(k, v)
-      # print(new_G)
-      # print()
       if full_soln := apply_solutions(new_G, ordered_solutions[1:]):
         return full_soln
     return  # options exhausted

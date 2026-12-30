@@ -20,7 +20,6 @@ def one(INPUT):
     for j in range(i+1, len(INPUT)):
       intersects = list(invals[i].intersection(invals[j]))
       for item in itertools.product(intersects, repeat=2):
-        print(item)
         a, b = item
         if b - a == j - i: sq_intersects.append((i, j, a, b))
   return len(sq_intersects)

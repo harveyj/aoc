@@ -64,7 +64,6 @@ def two(INPUT):
     min_cost = {}
     for start in G.detect('S'):
       reachable_cells[start] = reachable(G, start)
-    # print("rc", reachable_cells)
     for rc in reachable_cells.values():
       for cell in rc: 
         min_cost[cell] = len(dfs(G, cell, 'S'))
@@ -81,10 +80,6 @@ def two(INPUT):
         yield tuple(new_state)
 
     start = tuple(G.detect('@'))
-    # print(f"start {start}")
-    # for res in neighbors(G, start):
-    #   print(f"step {res}")
-    # return
     goals = tuple(G.detect('S'))
     res = library.a_star_lazy(start, goals, h, partial(neighbors, G),
                                debug=False)
@@ -95,5 +90,5 @@ def two(INPUT):
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "10")
-  # print(f'ANSWER: {p.run(one, 0)}')
+  print(f'ANSWER: {p.run(one, 0)}')
   print(f'ANSWER: {p.run(two, 0)}')

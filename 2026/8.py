@@ -8,16 +8,13 @@ def parse_input(INPUT):
 
 def one_naive(INPUT):
   seed, loc, length = parse_input(INPUT)
-  print(seed, loc, length)
   seed = list(seed)
   i = 1
   while len(seed) < loc + length:
     clip = seed[i-1:i+i-1]
     clip.reverse()
     seed += clip
-    print(''.join(seed))
     i += 1
-  print(f"{i-1} at {loc+length}")
   return ''.join(seed[loc-1:loc+length-1])
 
 def one(INPUT, two=False):
@@ -58,10 +55,3 @@ if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "8")
   print(f'ANSWER: {p.run(one, 0)}')
   print(f'ANSWER: {p.run(two, 0)}')
-
-# dceacbed
-
-# hnnrsmtrnbhrpsmh
-
-# abcdeacbedccaed
-# abcdeacbedccaed

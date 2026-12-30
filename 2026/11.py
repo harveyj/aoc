@@ -60,7 +60,6 @@ def two(INPUT):
     const = int(vals[0])
     new_counter = Counter()
     for rng, count in counter.items():
-      # print(rng, count)
       if op == ADD: 
         new_counter[rng.add_oper(const)] += count
       elif op == SUB: 
@@ -93,5 +92,5 @@ def two(INPUT):
 
 if __name__ == '__main__':
   p = puzzle.Puzzle("2026", "11")
-  # print(f'ANSWER: {p.run(one, 0)}')
+  print(f'ANSWER: {p.run(one, 0)}')
   print(f'ANSWER: {p.run(two, 0)}')

@@ -15,7 +15,6 @@ def one(INPUT):
   for l in INPUT:
     for seq_len in range(1, 5000):
       if valid_repeat(l, seq_len):
-        print(l, seq_len)
         out += seq_len
         break
   return out

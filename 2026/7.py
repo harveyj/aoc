@@ -68,7 +68,6 @@ def one(INPUT):
 def two(INPUT):
   s, vars = parse_input(INPUT)
   if s.check() == sat:
-    # print(s.model())
     return s.model()[vars['Xx']], s.model()[vars['Xy']]
 
 if __name__ == '__main__':
